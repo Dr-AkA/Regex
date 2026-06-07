@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Regex Cheatsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #131620;
+    --bg3: #1a1e2e;
+    --bg4: #212636;
+    --border: #2a2f42;
+    --border2: #343a52;
+    --text: #c8d0e8;
+    --text2: #7a8099;
+    --text3: #4a5070;
+    --accent: #7c9ef8;
+    --accent2: #5a7de0;
+    --green: #4ec994;
+    --green2: #2a8c5a;
+    --amber: #f0a742;
+    --red: #e05c6a;
+    --purple: #b07ef8;
+    --teal: #3ecfcf;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+  }
+  header h1 {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: .04em;
+  }
+  header span {
+    font-family: var(--mono);
+    font-size: .75rem;
+    color: var(--text3);
+  }
+
+  /* ─── LAYOUT ─── */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    height: calc(100vh - 73px);
+  }
+
+  /* ─── CHEATSHEET PANEL ─── */
+  .cheatsheet {
+    overflow-y: auto;
+    padding: 1.5rem 2rem;
+    border-right: 1px solid var(--border);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: .65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--text3);
+    margin: 1.5rem 0 .6rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  table { width: 100%; border-collapse: collapse; }
+  tr { cursor: pointer; }
+  tr:hover td { background: var(--bg3); }
+  tr:hover td.pat { color: var(--teal); }
+  td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    transition: background .1s;
+  }
+  td.pat {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-weight: 500;
+    white-space: nowrap;
+    width: 1%;
+    padding-right: 16px;
+  }
+  td.desc { color: var(--text2); }
+  td.ex {
+    font-family: var(--mono);
+    color: var(--green);
+    font-size: 11px;
+    white-space: nowrap;
+    text-align: right;
+    padding-left: 8px;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  .group {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: .75rem;
+  }
+  .group-title {
+    padding: .5rem .8rem;
+    font-family: var(--mono);
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .group-title.blue { color: var(--accent); background: rgba(124,158,248,.06); }
+  .group-title.green { color: var(--green); background: rgba(78,201,148,.06); }
+  .group-title.amber { color: var(--amber); background: rgba(240,167,66,.06); }
+  .group-title.purple { color: var(--purple); background: rgba(176,126,248,.06); }
+  .group-title.teal { color: var(--teal); background: rgba(62,207,207,.06); }
+  .group-title.red { color: var(--red); background: rgba(224,92,106,.06); }
+
+  .escape-list {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--amber);
+    padding: .6rem .8rem;
+    letter-spacing: .08em;
+    word-spacing: .3em;
+    border-bottom: 1px solid var(--border);
+  }
+  .escape-note {
+    font-size: 12px;
+    color: var(--text3);
+    padding: .4rem .8rem;
+    font-family: var(--mono);
+  }
+
+  /* ─── TESTER PANEL ─── */
+  .tester {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .tester-section {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tester-section label {
+    display: block;
+    font-family: var(--mono);
+    font-size: .65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text3);
+    margin-bottom: .4rem;
+  }
+
+  .pattern-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  .pattern-wrap:focus-within { border-color: var(--accent); }
+  .pattern-wrap.error { border-color: var(--red); }
+  .delim {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    color: var(--text3);
+    padding: 0 .5rem;
+    user-select: none;
+  }
+  #pattern {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: .55rem 0;
+    caret-color: var(--accent);
+  }
+  #flags-input {
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--border);
+    outline: none;
+    color: var(--amber);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: .55rem .6rem;
+    width: 60px;
+    caret-color: var(--amber);
+  }
+
+  .flag-pills { display: flex; gap: 6px; margin-top: .5rem; flex-wrap: wrap; }
+  .flag-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    cursor: pointer;
+    background: var(--bg2);
+    transition: all .15s;
+    user-select: none;
+  }
+  .flag-pill:hover { border-color: var(--amber); color: var(--amber); }
+  .flag-pill.active { background: rgba(240,167,66,.12); border-color: var(--amber); color: var(--amber); }
+
+  #test-string {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: .6rem .75rem;
+    outline: none;
+    resize: vertical;
+    min-height: 72px;
+    line-height: 1.6;
+    caret-color: var(--text);
+    transition: border-color .15s;
+  }
+  #test-string:focus { border-color: var(--border2); }
+
+  /* ─── RESULTS ─── */
+  .results-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+
+  .results-label {
+    font-family: var(--mono);
+    font-size: .65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text3);
+    margin-bottom: .6rem;
+  }
+
+  .highlight-display {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .75rem;
+    word-break: break-all;
+    white-space: pre-wrap;
+    margin-bottom: 1rem;
+    min-height: 48px;
+  }
+  .highlight-display mark {
+    background: rgba(124,158,248,.28);
+    color: var(--teal);
+    border-radius: 2px;
+    outline: 1px solid rgba(124,158,248,.4);
+    font-weight: 500;
+  }
+  .highlight-display .no-text { color: var(--text3); font-style: italic; font-family: var(--sans); font-size: 12px; }
+
+  .match-stats {
+    display: flex;
+    gap: 8px;
+    margin-bottom: .8rem;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .stat-pill.match { background: rgba(78,201,148,.12); color: var(--green); border: 1px solid rgba(78,201,148,.25); }
+  .stat-pill.nomatch { background: rgba(224,92,106,.1); color: var(--red); border: 1px solid rgba(224,92,106,.2); }
+  .stat-pill.info { background: rgba(124,158,248,.1); color: var(--accent); border: 1px solid rgba(124,158,248,.2); }
+  .stat-pill.err { background: rgba(240,167,66,.1); color: var(--amber); border: 1px solid rgba(240,167,66,.2); }
+
+  .match-list { display: flex; flex-direction: column; gap: 6px; }
+  .match-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .5rem .75rem;
+    border-left: 3px solid var(--accent2);
+  }
+  .match-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 3px;
+  }
+  .match-full {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--teal);
+    font-weight: 500;
+    word-break: break-all;
+  }
+  .groups-row {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .group-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    background: rgba(176,126,248,.12);
+    color: var(--purple);
+    border: 1px solid rgba(176,126,248,.2);
+  }
+
+  .empty-state {
+    color: var(--text3);
+    font-size: 12px;
+    font-family: var(--mono);
+    text-align: center;
+    padding: 2rem 0;
+  }
+
+  /* ─── CLICK TO INSERT ─── */
+  .insert-hint {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-top: .3rem;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* responsive */
+  @media(max-width: 780px) {
+    .layout { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: auto; }
+    .cheatsheet { border-right: none; border-bottom: 1px solid var(--border); max-height: 55vh; }
+    .tester { min-height: 50vh; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>import re &nbsp;#&nbsp;Python Regex Cheatsheet</h1>
+  <span>click any row to insert pattern → tester</span>
+</header>
+
+<div class="layout">
+
+  <!-- ══ CHEATSHEET ══ -->
+  <div class="cheatsheet">
+
+    <div class="group">
+      <div class="group-title blue">Anchors &amp; boundaries</div>
+      <table>
+        <tr onclick="insert('^')"><td class="pat">^</td><td class="desc">Start of string / line (with re.M)</td><td class="ex">^hello</td></tr>
+        <tr onclick="insert('\\A')"><td class="pat">\A</td><td class="desc">Start of string only</td><td class="ex">\Ahello</td></tr>
+        <tr onclick="insert('$')"><td class="pat">$</td><td class="desc">End of string / line (with re.M)</td><td class="ex">world$</td></tr>
+        <tr onclick="insert('\\Z')"><td class="pat">\Z</td><td class="desc">End of string only</td><td class="ex">world\Z</td></tr>
+        <tr onclick="insert('\\b')"><td class="pat">\b</td><td class="desc">Word boundary</td><td class="ex">\bword\b</td></tr>
+        <tr onclick="insert('\\B')"><td class="pat">\B</td><td class="desc">Non-word boundary</td><td class="ex">\Ba\B</td></tr>
+        <tr onclick="insert('^$')"><td class="pat">^$</td><td class="desc">Empty string / line</td><td class="ex"></td></tr>
+      </table>
+    </div>
+
+    <div class="group">
+      <div class="group-title green">Character classes</div>
+      <table>
+        <tr onclick="insert('.')"><td class="pat">.</td><td class="desc">Any char except \n (re.S includes \n)</td><td class="ex">a.b</td></tr>
+        <tr onclick="insert('\\w')"><td class="pat">\w / \W</td><td class="desc">Word [a-zA-Z_0-9] / negated</td><td class="ex">\w+</td></tr>
+        <tr onclick="insert('\\d')"><td class="pat">\d / \D</td><td class="desc">Digit [0-9] / negated</td><td class="ex">\d{4}</td></tr>
+        <tr onclick="insert('\\s')"><td class="pat">\s / \S</td><td class="desc">Whitespace [ \t\n\r\f] / negated</td><td class="ex">\s+</td></tr>
+        <tr onclick="insert('[abc]')"><td class="pat">[abc]</td><td class="desc">Character set — any of a, b, c</td><td class="ex">[abc]d</td></tr>
+        <tr onclick="insert('[a-z]')"><td class="pat">[a-z]</td><td class="desc">Character range</td><td class="ex">[a-f]d</td></tr>
+        <tr onclick="insert('[^ab]')"><td class="pat">[^ab]</td><td class="desc">Negated set — anything except a, b</td><td class="ex">[^ab]d</td></tr>
+      </table>
+    </div>
+
+    <div class="group">
+      <div class="group-title amber">Multipliers</div>
+      <table>
+        <tr onclick="insert('*')"><td class="pat">*&nbsp;&nbsp;{0,}</td><td class="desc">0 or more (greedy)</td><td class="ex">ab*c</td></tr>
+        <tr onclick="insert('+')"><td class="pat">+&nbsp;&nbsp;{1,}</td><td class="desc">1 or more (greedy)</td><td class="ex">ab+c</td></tr>
+        <tr onclick="insert('?')"><td class="pat">?&nbsp;&nbsp;{0,1}</td><td class="desc">0 or 1 (greedy)</td><td class="ex">ab?c</td></tr>
+        <tr onclick="insert('{2}')"><td class="pat">{n}</td><td class="desc">Exactly n times</td><td class="ex">ab{2}c</td></tr>
+        <tr onclick="insert('{2,4}')"><td class="pat">{n,m}</td><td class="desc">Between n and m times</td><td class="ex">ab{2,4}c</td></tr>
+        <tr onclick="insert('*?')"><td class="pat">*?  +?  ??</td><td class="desc">Lazy variants — shortest match</td><td class="ex">(.*?)x</td></tr>
+      </table>
+    </div>
+
+    <div class="group">
+      <div class="group-title purple">Grouping &amp; alternation</div>
+      <table>
+        <tr onclick="insert('()')"><td class="pat">(…)</td><td class="desc">Capturing group — stored as \1, \2 …</td><td class="ex">(ab)+c</td></tr>
+        <tr onclick="insert('(?:)')"><td class="pat">(?:…)</td><td class="desc">Non-capturing group</td><td class="ex">(?:ab)*(.)</td></tr>
+        <tr onclick="insert('\\1')"><td class="pat">\1  \2</td><td class="desc">Back-reference to n-th group</td><td class="ex">a(.*)b\1c</td></tr>
+        <tr onclick="insert('|')"><td class="pat">a|b</td><td class="desc">Alternation — a or b</td><td class="ex">a|bb</td></tr>
+        <tr onclick="insert('(a|b)')"><td class="pat">(a|b)c</td><td class="desc">Alternation in group</td><td class="ex">(a|b)c</td></tr>
+      </table>
+    </div>
+
+    <div class="group">
+      <div class="group-title teal">Match object methods</div>
+      <table>
+        <tr><td class="pat">m.group(0)</td><td class="desc">Entire match</td><td class="ex"></td></tr>
+        <tr><td class="pat">m.group(n)</td><td class="desc">Match inside n-th parentheses</td><td class="ex"></td></tr>
+        <tr><td class="pat">m.group(k,l)</td><td class="desc">Tuple of selected groups</td><td class="ex"></td></tr>
+        <tr><td class="pat">m.groups()</td><td class="desc">Tuple of all groups</td><td class="ex"></td></tr>
+        <tr><td class="pat">m.start(n)</td><td class="desc">Start index of group n</td><td class="ex"></td></tr>
+        <tr><td class="pat">m.end(n)</td><td class="desc">End index of group n</td><td class="ex"></td></tr>
+        <tr><td class="pat">m.span(n)</td><td class="desc">Tuple (start, end) of group n</td><td class="ex"></td></tr>
+      </table>
+    </div>
+
+    <div class="group">
+      <div class="group-title teal">Functions</div>
+      <table>
+        <tr><td class="pat">re.search(p,s)</td><td class="desc">First match → match object or None</td><td class="ex"></td></tr>
+        <tr><td class="pat">re.findall(p,s)</td><td class="desc">All matches → list (groups if present)</td><td class="ex"></td></tr>
+        <tr><td class="pat">re.finditer(p,s)</td><td class="desc">Iterator of match objects</td><td class="ex"></td></tr>
+        <tr><td class="pat">re.sub(p,r,s)</td><td class="desc">Replace all matches. Use \g&lt;1&gt; for groups</td><td class="ex"></td></tr>
+        <tr><td class="pat">re.subn(p,r,s)</td><td class="desc">Like sub → (new_str, count)</td><td class="ex"></td></tr>
+        <tr><td class="pat">re.split(p,s)</td><td class="desc">Split string at each match</td><td class="ex"></td></tr>
+        <tr><td class="pat">re.compile(p,f)</td><td class="desc">Pre-compile for reuse in loops</td><td class="ex"></td></tr>
+      </table>
+    </div>
+
+    <div class="group">
+      <div class="group-title red">Flags</div>
+      <table>
+        <tr onclick="toggleFlag('i')"><td class="pat">re.I</td><td class="desc">IGNORECASE — case insensitive</td><td class="ex">i</td></tr>
+        <tr onclick="toggleFlag('s')"><td class="pat">re.S</td><td class="desc">DOTALL — . also matches \n</td><td class="ex">s</td></tr>
+        <tr onclick="toggleFlag('m')"><td class="pat">re.M</td><td class="desc">MULTILINE — ^ $ match line boundaries</td><td class="ex">m</td></tr>
+      </table>
+    </div>
+
+    <div class="group">
+      <div class="group-title amber">Useful patterns</div>
+      <table>
+        <tr onclick="insertFull('\\w+')"><td class="pat">\w+</td><td class="desc">Any word</td><td class="ex"></td></tr>
+        <tr onclick="insertFull('\\d{5,8}')"><td class="pat">\d{5,8}</td><td class="desc">5–8 digit number (e.g. phone)</td><td class="ex"></td></tr>
+        <tr onclick="insertFull('[A-Z](\\d)[A-Z]')"><td class="pat">[A-Z](\d)[A-Z]</td><td class="desc">Digit flanked by capitals</td><td class="ex"></td></tr>
+        <tr onclick="insertFull('\\b(\\w+)\\b.*\\b\\1\\b')"><td class="pat">\b(\w+)\b.*\b\1\b</td><td class="desc">Repeated word (use re.S)</td><td class="ex"></td></tr>
+        <tr onclick="insertFull('^(\\S+)\\s+(\\S+)$')"><td class="pat">^(\S+)\s+(\S+)$</td><td class="desc">Two whitespace-separated tokens</td><td class="ex"></td></tr>
+        <tr onclick="insertFull('(.*?)x')"><td class="pat">(.*?)x</td><td class="desc">Lazy: shortest prefix before x</td><td class="ex"></td></tr>
+        <tr onclick="insertFull('(?:ab)*(.)')"><td class="pat">(?:ab)*(.)</td><td class="desc">Non-capturing group + one char</td><td class="ex"></td></tr>
+        <tr onclick="insertFull('^[A-Z]([aeiou]{1,2}[a-z]{1,2}){1,5}$')"><td class="pat">^[A-Z]([aeiou]{1,2}[a-z]{1,2}){1,5}$</td><td class="desc">Name-like pattern (Holger, Michael)</td><td class="ex"></td></tr>
+      </table>
+    </div>
+
+    <div class="group">
+      <div class="group-title blue" style="border-bottom:none">Special chars to escape</div>
+      <div class="escape-list">\ | ( ) [ ] { } ^ $ * ? . +</div>
+      <div class="escape-note">raw strings avoid double escaping: &nbsp;r'\d+' &nbsp;not &nbsp;'\\d+'</div>
+    </div>
+
+  </div>
+
+  <!-- ══ TESTER ══ -->
+  <div class="tester">
+
+    <div class="tester-section">
+      <label>Pattern</label>
+      <div class="pattern-wrap" id="pw">
+        <span class="delim">r'</span>
+        <input type="text" id="pattern" placeholder="e.g. \b\w+e\w*\b" autocomplete="off" autocorrect="off" spellcheck="false">
+        <span class="delim">'</span>
+        <input type="text" id="flags-input" placeholder="flags" maxlength="6" autocomplete="off" spellcheck="false" title="e.g. ims">
+      </div>
+      <div class="flag-pills">
+        <span class="flag-pill" id="pill-i" onclick="toggleFlag('i')">i &nbsp;IGNORECASE</span>
+        <span class="flag-pill" id="pill-s" onclick="toggleFlag('s')">s &nbsp;DOTALL</span>
+        <span class="flag-pill" id="pill-m" onclick="toggleFlag('m')">m &nbsp;MULTILINE</span>
+      </div>
+      <div class="insert-hint">← click any cheatsheet row to append to pattern</div>
+    </div>
+
+    <div class="tester-section">
+      <label>Test string</label>
+      <textarea id="test-string" placeholder="Enter text to match against…">one two three four five
+drei tre tres three trois</textarea>
+    </div>
+
+    <div class="results-area" id="results-area">
+      <div class="results-label">Results</div>
+      <div id="highlight-display" class="highlight-display"><span class="no-text">type a pattern above…</span></div>
+      <div id="match-stats" class="match-stats"></div>
+      <div id="match-list" class="match-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const patInput   = document.getElementById('pattern');
+const flagsInput = document.getElementById('flags-input');
+const testStr    = document.getElementById('test-string');
+const highlight  = document.getElementById('highlight-display');
+const stats      = document.getElementById('match-stats');
+const matchList  = document.getElementById('match-list');
+const pw         = document.getElementById('pw');
+
+// ── helpers ──
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function getFlags() {
+  return flagsInput.value.replace(/[^imsIMS]/g,'').toLowerCase();
+}
+
+function jsFlags(f) {
+  let out = 'g';
+  if (f.includes('i')) out += 'i';
+  if (f.includes('m')) out += 'm';
+  if (f.includes('s')) out += 's';
+  return out;
+}
+
+function run() {
+  const pat  = patInput.value;
+  const src  = testStr.value;
+  const f    = getFlags();
+
+  if (!pat) {
+    highlight.innerHTML = src ? escapeHtml(src) : '<span class="no-text">type a pattern above…</span>';
+    stats.innerHTML = '';
+    matchList.innerHTML = '';
+    pw.classList.remove('error');
+    return;
+  }
+
+  let re;
+  try {
+    re = new RegExp(pat, jsFlags(f));
+    pw.classList.remove('error');
+  } catch(e) {
+    pw.classList.add('error');
+    highlight.innerHTML = escapeHtml(src) || '<span class="no-text">invalid pattern</span>';
+    stats.innerHTML = `<span class="stat-pill err">⚠ ${escapeHtml(e.message)}</span>`;
+    matchList.innerHTML = '';
+    return;
+  }
+
+  // collect matches
+  const matches = [];
+  let m;
+  const re2 = new RegExp(pat, jsFlags(f));
+  while ((m = re2.exec(src)) !== null) {
+    matches.push({ index: m.index, full: m[0], groups: [...m].slice(1), end: m.index + m[0].length });
+    if (m[0].length === 0) re2.lastIndex++; // avoid infinite loop on zero-width
+  }
+
+  // build highlighted text
+  let html = '';
+  let pos = 0;
+  for (const match of matches) {
+    html += escapeHtml(src.slice(pos, match.index));
+    html += `<mark>${escapeHtml(match.full) || '&#8203;'}</mark>`;
+    pos = match.end;
+  }
+  html += escapeHtml(src.slice(pos));
+  highlight.innerHTML = html || '<span class="no-text">empty string</span>';
+
+  // stats
+  if (matches.length === 0) {
+    stats.innerHTML = '<span class="stat-pill nomatch">✗ no match</span>';
+  } else {
+    const hasGroups = matches.some(x => x.groups.length > 0);
+    stats.innerHTML =
+      `<span class="stat-pill match">✓ ${matches.length} match${matches.length > 1 ? 'es' : ''}</span>` +
+      (hasGroups ? `<span class="stat-pill info">${matches[0].groups.length} group${matches[0].groups.length > 1 ? 's' : ''}</span>` : '') +
+      `<span class="stat-pill info">flags: ${f || 'none'}</span>`;
+  }
+
+  // match list
+  if (matches.length === 0) {
+    matchList.innerHTML = '';
+    return;
+  }
+  matchList.innerHTML = matches.map((match, i) => {
+    const groupBadges = match.groups.map((g, gi) =>
+      `<span class="group-badge">\\${gi+1} = ${escapeHtml(g ?? 'undefined')}</span>`
+    ).join('');
+    return `<div class="match-item">
+      <div class="match-header">
+        <span>match ${i+1}</span>
+        <span>pos ${match.index}–${match.end}</span>
+      </div>
+      <div class="match-full">${escapeHtml(match.full) || '<zero-width>'}</div>
+      ${groupBadges ? `<div class="groups-row">${groupBadges}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── insert from cheatsheet ──
+function insert(str) {
+  const el = patInput;
+  const start = el.selectionStart;
+  const end   = el.selectionEnd;
+  const val   = el.value;
+  el.value = val.slice(0, start) + str + val.slice(end);
+  el.selectionStart = el.selectionEnd = start + str.length;
+  el.focus();
+  run();
+}
+
+function insertFull(str) {
+  patInput.value = str;
+  patInput.focus();
+  run();
+}
+
+function toggleFlag(f) {
+  let cur = getFlags();
+  if (cur.includes(f)) {
+    cur = cur.replace(f, '');
+  } else {
+    cur += f;
+  }
+  flagsInput.value = cur;
+  updatePills();
+  run();
+}
+
+function updatePills() {
+  const f = getFlags();
+  ['i','s','m'].forEach(fl => {
+    document.getElementById('pill-'+fl).classList.toggle('active', f.includes(fl));
+  });
+}
+
+// ── events ──
+patInput.addEventListener('input', run);
+flagsInput.addEventListener('input', () => { updatePills(); run(); });
+testStr.addEventListener('input', run);
+
+// init
+run();
+</script>
+</body>
+</html>
